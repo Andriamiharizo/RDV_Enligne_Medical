@@ -2,29 +2,31 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 
-const authRoutes = require("./routes/auth.routes");
-
 const app = express();
 
-const appointmentRoutes = require("./routes/appointment.routes");
+/* ================= CORS DOIT ÊTRE EN PREMIER ================= */
+app.use(cors({
+  origin: "http://localhost:3000",
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
-app.use("/api/appointments", appointmentRoutes);
-
-const availabilityRoutes = require("./routes/availability.routes");
-
-app.use("/api/availability", availabilityRoutes);
-
-const userRoutes = require("./routes/user.routes");
-
-app.use("/api/users", userRoutes);
-
-
-
-app.use(cors());
+/* ================= MIDDLEWARE ================= */
 app.use(express.json());
 
-app.use("/api/auth", authRoutes);
+/* ================= ROUTES ================= */
+const authRoutes = require("./routes/auth.routes");
+const appointmentRoutes = require("./routes/appointment.routes");
+const availabilityRoutes = require("./routes/availability.routes");
+const userRoutes = require("./routes/user.routes");
 
+app.use("/api/auth", authRoutes);
+app.use("/api/appointments", appointmentRoutes);
+app.use("/api/availability", availabilityRoutes);
+app.use("/api/users", userRoutes);
+
+/* ================= SERVER ================= */
 app.listen(5000, () => {
   console.log("Serveur backend lancé sur http://localhost:5000");
 });

@@ -1,11 +1,11 @@
 const pool = require("../config/db");
 
 const createAppointment = async (req, res) => {
-  const { doctor_id, appointment_date } = req.body;
+  const { doctor_id, appointment_date, note } = req.body;
 
   const result = await pool.query(
-    "INSERT INTO appointments (user_id, doctor_id, appointment_date) VALUES ($1,$2,$3) RETURNING *",
-    [req.user.id, doctor_id, appointment_date]
+    "INSERT INTO appointments (user_id, doctor_id, appointment_date, note, status) VALUES ($1,$2,$3,$4,$5) RETURNING *",
+    [req.user.id, doctor_id, appointment_date, note, "peding"]
   );
 
   res.status(201).json(result.rows[0]);
@@ -19,6 +19,16 @@ const getUserAppointments = async (req, res) => {
   res.json(result.rows);
 };
 
+const getUserInfo = async (req, res) => {
+  const result = await pool.query(
+    "SELECT * FROM users WHERE id = $1",
+    [req.user.id]
+  );
+
+  res.json(result.rows);
+};
+
+
 const getDoctorAppointments = async (req, res) => {
   const result = await pool.query(
     "SELECT * FROM appointments WHERE doctor_id = $1",
@@ -26,6 +36,8 @@ const getDoctorAppointments = async (req, res) => {
   );
   res.json(result.rows);
 };
+
+
 
 const updateStatus = async (req, res) => {
   const { status } = req.body;
@@ -43,4 +55,5 @@ module.exports = {
   getUserAppointments,
   getDoctorAppointments,
   updateStatus,
+  getUserInfo,
 };
